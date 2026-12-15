@@ -61,7 +61,8 @@ Checks that ordinary reviews often miss:
 - server actions that are public endpoints without their own auth or rate limit;
 - WAF and rate-limit rules scoped to one hostname while a preview host uses the same paid keys;
 - a successful handler that re-triggers itself, so retry limits never apply;
-- a budget alert mistaken for a hard cap, and a removed schedule that is still deployed.
+- a budget alert mistaken for a hard cap, and a removed schedule that is still deployed;
+- a Workers spending limit that leaves a self-rescheduling Durable Object running, or an AI fallback that bypasses a gateway policy.
 
 Findings are ranked P0–P3 by who can trigger them (anonymous, cheap account, paying tenant, leaked credential, internal) and by the spend rate that actor can actually reach.
 
@@ -91,11 +92,11 @@ We received a sudden cloud bill. Find the amplification path, estimate the maxim
 
 ## Sources and reference date
 
-- Incident patterns come from [ServerlessHorrors](https://serverlesshorrors.com/); case notes were checked against the original pages on 2026-10-09.
-- The skill does not freeze prices, quotas, or provider features. Each audit verifies current official documentation and records the retrieval date.
+- Incident patterns come from [ServerlessHorrors](https://serverlesshorrors.com/). The case notes and [provider controls](references/control-catalog.md#stop) were checked on 2026-12-15.
+- Each audit checks current prices, quotas, and control behavior against official documentation and records the retrieval date.
 - The workflow is vendor-neutral. Only Cloudflare (Workers, storage, R2, and AI products) has a product-specific checklist so far; other providers use the general patterns and controls.
 
-`evals/evals.json` holds three behavior scenarios (pre-launch audit, active incident, and an out-of-scope request) in the format from Anthropic's [skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#build-evaluations-first). The skill does not load this file.
+`evals/evals.json` holds five behavior scenarios covering pre-launch review, cross-product spending limits, AI Gateway policies, incident response, and an out-of-scope request. They follow Anthropic's [skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#build-evaluations-first). The skill does not load this file.
 
 This project summarizes incident patterns and links original sources. It is not affiliated with ServerlessHorrors or any cloud provider.
 
@@ -134,13 +135,14 @@ npx skills add https://skills.sh/p/CeCib20mkAR8I0HC
 - server action 是公开入口，却没有自己的鉴权和限流；
 - WAF 和限速规则只覆盖主域名，而预览域名用的是同一套付费 key；
 - 处理成功后又触发自己的循环，重试上限挡不住；
-- 把预算提醒当成硬上限，或者以为删掉配置就停掉了定时任务。
+- 把预算提醒当成硬上限，或者以为删掉配置就停掉了定时任务；
+- Workers 达到支出限额后，Durable Object 的定时任务还在循环，或 AI 请求被网关拦截后又直连付费服务。
 
 发现按 P0–P3 分级，依据是谁能触发（匿名、免费注册、付费用户、泄露的凭据、内部）以及这个人实际能刷多快。
 
 ### 资料来源
 
-事故模式来自 ServerlessHorrors，案例于 2026-10-09 对照原文核对过。价格、配额和服务商功能不写死在 skill 里，每次审计都以当天的官方文档为准，并记录查询日期。
+事故模式来自 [ServerlessHorrors](https://serverlesshorrors.com/)。案例和[各平台止损措施](references/control-catalog.md#stop)于 2026-12-15 核对过。每次审计都按当天的官方文档核实价格、配额和止损措施的实际作用，并记录查询日期。
 
 ## Author
 

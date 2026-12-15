@@ -4,6 +4,13 @@ Use this reference when the target uses a billable Cloudflare product. If the ap
 
 For each category, report a finding or `not found`, in addition to the core audit categories in `SKILL.md`. Cite exact files and deployed configuration inspected. Live counts of D1 rows, KV keys, or R2 objects are billed reads; bound them as described in the Boundaries section of `SKILL.md`. Estimate trigger frequency and worst-case monthly billed units before converting units to money.
 
+## Workers and Durable Objects spending limits
+
+- Check [Spend Management](https://developers.cloudflare.com/billing/manage/spend-management/) separately for each product. Record the account scope, subscription period, amount, enabled state, blocking action, and alert recipients. Identify other applications sharing each limit. Leave inaccessible settings unknown.
+- For [Workers](https://developers.cloudflare.com/workers/platform/spend-management/), check request and CPU charges. Trace which HTTP, scheduled, and consumer invocations would stop. Verify that a static fallback can run without invoking a Worker. Account separately for Durable Objects, KV, R2, Queues, AI, and subscription fees.
+- For [Durable Objects](https://developers.cloudflare.com/durable-objects/platform/spend-management/), compare what counts toward the limit with what it blocks. Include stored data, running requests, open WebSockets, and legacy key-value operations in the review of continuing costs. Check which held alarms can fire on recovery and which expire.
+- Treat these blocks as delayed automatic stops. Verify enforcement with operation counters. Model the work that can restart at subscription renewal, especially if an alarm or consumer still has no terminal state.
+
 ## Durable Objects and alarms
 
 - Trace every `setAlarm`, alarm callback, retry, and catch/finally path.
@@ -51,6 +58,12 @@ For each category, report a finding or `not found`, in addition to the core audi
 - Apply per-principal and global application limits on tokens or requests before the model call.
 - Cache safe deterministic work and use distributed single-flight for expensive cache misses.
 - Provide a kill switch and a cache-only or non-AI degraded mode.
+
+When traffic uses [AI Gateway policies](https://developers.cloudflare.com/ai-gateway/features/policies/), trace each model and fallback through the gateway. Check direct provider calls separately.
+
+- Verify the caller identity or trusted backend that sets metadata. Check which policies still match if an identity field is missing. Confirm the behavior for unmatched traffic before enabling the first policy.
+- Check explicit blocks first. Group matching policies by actor and resource. Within one budget bucket, an uncapped allow overrides a cap, and the highest cap wins for the same window. Evaluate every applicable bucket and account for UTC resets.
+- Check any [legacy spend limits](https://developers.cloudflare.com/ai-gateway/features/spend-limits/) still enforced alongside policies. Account for models without pricing, concurrent calls charged on completion, and requests allowed when policy evaluation or spend lookup fails. Require an independent application limit for those gaps.
 
 ## R2, Images, Stream, and bandwidth
 

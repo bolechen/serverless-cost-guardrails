@@ -59,7 +59,7 @@ Add jitter, exponential backoff, a retry ceiling, and a circuit breaker. Do not 
 
 A small set of large public objects can dominate data transfer. CDN caching does not help when URLs vary, range requests bypass cache, transformations are dynamic, or the CDN itself bills transfer and requests.
 
-Inventory object size, cache key dimensions, range behavior, origin shielding, signed URL policy, and maximum bytes per principal. Rate-limit by bytes when request count hides the real cost. Check whether the provider bills rejected or unauthorized requests; a private resource is not automatically free to attack.
+Inventory object size, cache key dimensions, range behavior, origin shielding, signed URL policy, and maximum bytes per principal. Rate-limit by bytes when request count hides the real cost. For rejected requests, verify billing by service error code, caller account or organization, and payer at each layer.
 
 ## Storage accumulation
 
@@ -83,4 +83,10 @@ Separate accounts or projects. Give test credentials a spend limit. Disable prod
 
 Stopping the visible service may not stop its storage, snapshots, IPs, logs, replicas, queues, or managed add-ons. A provider budget may only send a notification, or a stop action may exclude some charges.
 
-Removing a schedule from configuration may not remove the deployed schedule. In Cloudflare Wrangler, an omitted `crons` property leaves deployed Cron Triggers in place; only `crons = []` removes them. Test the actual stop procedure before an incident. Document what continues billing and how to restore service safely.
+Removing a schedule from configuration may leave the deployed schedule active. For [Wrangler Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/#remove-a-cron-trigger), omitting `crons` preserves existing triggers. Deploying `crons = []` removes them all. Verify the deployed state after propagation.
+
+## Detection and stop controls
+
+Trace a threshold crossing through metering, notification, response, and enforcement. A threshold event alone proves neither delivery nor shutdown. Check for a reachable responder and an independent way to stop work if the automatic action fails.
+
+Use existing evidence or an authorized test to compare usage counters before and after the stop for each billed operation. Check whether a billing-period reset can restart a loop or release queued work. Include residual charges and restart risk in the [loss bound](control-catalog.md#calculate-the-loss-bound).

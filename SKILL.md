@@ -20,8 +20,8 @@ Use each term only with this meaning, in this skill and in the report.
 - **Application limit**: a limit on requests, tokens, bytes, messages, or objects that the application enforces.
 - **Provider quota**: a usage limit that the provider enforces, such as requests per minute or tokens per day.
 - **Provider budget**: a spend threshold in the provider billing console. It can send a notification or start an action. Do not use "budget" with another meaning.
-- **Hard cap**: a provider control that stops billable usage at a set amount.
-- **Automatic stop**: an action that runs without a human when usage crosses a threshold, such as a provider budget action or a circuit breaker.
+- **Hard cap**: a provider guarantee that charges for specified operations cannot exceed a set amount within a stated period.
+- **Automatic stop**: an action that runs without a human when usage crosses a threshold, such as a provider budget action or a circuit breaker. A delayed pause can allow overages.
 - **Spend limit**: a hard cap or an application limit that stops spend at a set amount.
 - **Kill switch**: a manual control that disables one feature or dependency.
 - **Stop control**: a hard cap, an automatic stop, or a kill switch. A notification alone is not a stop control.
@@ -86,7 +86,7 @@ For every metered operation, record:
 - alert delay and stop controls;
 - the largest loss that the actor can cause before containment.
 
-If prices, quotas, or product controls affect the conclusion, verify current official provider documentation. Label unverified dashboard state as unknown. When a loss formula needs a unit price you cannot verify, you may use an estimate, labeled `unverified estimate` with its source and date. Keep the formula so the reader can substitute the real price.
+If prices, quotas, or product controls affect the conclusion, cite current official provider documentation with the retrieval date. Label unverified dashboard state as unknown. When a loss formula needs a unit price you cannot verify, you may use an estimate, labeled `unverified estimate` with its source and date. Keep the formula so the reader can substitute the real price.
 
 ## Audit in this order
 
@@ -133,7 +133,7 @@ Provider checklists add product-specific categories. Report those too when the p
 - Bound list, scan, and fallback operations. A rare fallback can become the main path after an index or migration miss.
 - Bound response and upload size while streaming. A `Content-Length` check alone is insufficient.
 - Protect cache-fill, transform, export, email, SMS, AI, and webhook endpoints even when the generated artifact is public.
-- Distinguish a provider budget notification from a hard cap. Verify what happens after 100%, how often usage is evaluated, and which charges are excluded.
+- Classify each provider control by what it enforces. Verify who receives alerts, how often usage is evaluated, which operations stop at the threshold, how long enforcement takes, what keeps billing, and when work resumes. A setting named “spending limit” can be a delayed automatic stop.
 - Design a degraded mode before enabling an automatic stop: cached reads, static pages, queued work, or temporary feature disablement.
 - Keep billing credentials and stop controls outside the failure domain they must contain.
 

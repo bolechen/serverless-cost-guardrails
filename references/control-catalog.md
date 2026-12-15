@@ -42,24 +42,33 @@ An alert without a named responder, a response deadline, and a stop control is n
 - Define who can accept downtime versus continued spend.
 - Make recovery explicit: reconcile queues, deduplicate side effects, rotate compromised keys, and re-enable features gradually.
 
-Provider controls change. Verify current official documentation during every audit. Examples of control classes include Vercel Spend Management actions, AWS Budgets actions, GCP budgets and programmatic notifications, and provider-specific AI or messaging quotas. Do not assume that the word “budget” means automatic shutdown.
+Verify applicable controls against current documentation and the deployed settings. Separate the operations counted toward a threshold from the ones blocked when it fires.
+
+- [Cloudflare](cloudflare-workers-checklist.md#workers-and-durable-objects-spending-limits) — verify each product separately, including any AI Gateway policies.
+- [Vercel Spend Management](https://vercel.com/docs/spend-management) — check the budget scope and production pause setting. Team and project budgets can pause production after a delay. Product and organization budgets have no built-in pause. Check storage and AI Gateway key usage separately.
+- [AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-controls.html) — check action targets, permissions, and manual approval. For [Bedrock blocking](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-action-block-bedrock.html), verify which member accounts the policy covers and account for running jobs. Check eligibility and recovery conditions separately for an [AWS Settings project spend limit](https://docs.aws.amazon.com/accounts/latest/reference/create-spend-limit.html).
+- [Google Cloud budgets](https://docs.cloud.google.com/billing/docs/how-to/budgets) — distinguish alerts-only budgets from a [spend cap](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps) for one eligible service in one project. Include billable overages during enforcement, persistent resources, and automatic resumption at the next period.
 
 ## Calculate the loss bound
 
 Every bound needs an explicit window. The default window runs from first exploitation through detection and shutdown. Also state the per-billing-cycle bound when it differs.
 
-Use the first applicable bound:
+For each meter, use the tightest verified bound that covers the actor and window. Count shared limits once and add charges outside their scope separately. Split the window at resets that replenish any allowance.
 
-1. hard provider cap, minus charge classes it excludes;
-2. global application limit;
-3. global rate limit multiplied by detection and shutdown time;
-4. tenant/principal count multiplied by its application limit, only when principal creation is itself bounded (with free self-service signup, this bound does not apply);
-5. queue depth multiplied by maximum attempts and cost per attempt;
-6. storage/object limit multiplied by unit cost and retention.
+1. Remaining allowance under a hard cap for covered charges only.
+2. Global application limit on billable units × maximum cost per unit.
+3. (Global request rate limit × time until shutdown + extra burst allowance) × maximum cost per request.
+4. Maximum principal count × maximum spend per principal, only if principal creation is bounded.
+5. (Initial backlog + maximum new jobs) × maximum attempts per job × maximum cost per attempt, if retries and new arrivals are both bounded.
+6. Storage or object limit × unit cost × retention.
 
 A rate limit that is enforced per region, colo, or instance is not a global limit. Multiply it by the number of enforcement points. A bound that depends on a human stop holds only if a named responder can execute it within the window.
 
-Include delayed metering and in-flight work. State uncertainty as a range. If a control has not been tested, discount it rather than treating it as certain.
+For a delayed automatic stop, estimate additional exposure if the threshold is reached during the window.
+
+`remaining amount to threshold + peak covered spend rate × delay from crossing to enforcement + residual charges`
+
+Include reporting lag in the delay. Count in-flight work and excluded meters once, including any costs after the block. If enforcement can fail or the delay has no verified maximum, use an independent bound or report `unbounded/unknown` alongside the estimate.
 
 ## Verify controls
 

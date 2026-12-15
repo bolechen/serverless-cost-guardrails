@@ -20,7 +20,9 @@ The summary says two stateful objects entered an infinite loop and the team lear
 
 [Cloudflare Durable Object alarm, reported $10,811.41](https://serverlesshorrors.com/all/cloudflare-108k/)
 
-The author reports one alarm that kept rescheduling itself, about 6 trillion reads and writes, and a loop that ran until the invoice arrived. The author calls the code vibe-coded. The reusable lesson is to give every self-rescheduling alarm a terminal state, and to review generated code for that condition.
+The author reports one alarm that kept rescheduling itself, about 6 trillion reads and writes, and a loop that ran until the invoice arrived. Give every self-rescheduling alarm a terminal state and check generated code for that condition.
+
+These reports predate [Cloudflare's introduction of separate Workers and Durable Objects spending limits](https://developers.cloudflare.com/changelog/post/2026-11-13-spend-management/). Check the [current controls](cloudflare-workers-checklist.md#workers-and-durable-objects-spending-limits) before drawing conclusions about a deployment.
 
 ## Large-scale bandwidth
 
@@ -32,11 +34,11 @@ The report highlights that caching mitigations did not make extreme pageview vol
 
 The reported attack focused on a multi-megabyte static file and generated extreme transfer. The reusable lesson is that “static” does not mean costless. Bound hot-object bytes and place denial-of-wallet protection in front of storage and CDN delivery.
 
-## Denied requests that still bill
+## Billing for denied requests
 
 [Empty private S3 bucket, reported $1,300.69](https://serverlesshorrors.com/all/aws-13k/)
 
-The report says that unauthorized requests to a private bucket were billed, so anyone who knew the bucket name could raise the bill. The reusable lesson is to check whether the provider bills rejected requests, and to keep storage names that receive public traffic hard to guess.
+The 2024 report describes charges for unauthorized requests. [S3 error billing rules](https://docs.aws.amazon.com/AmazonS3/latest/userguide/ErrorCodeBilling.html) exempt the bucket owner from request charges for `AccessDenied` (403) responses to callers outside the owner's AWS organization or, for standalone accounts, outside the account. Verify the caller and exact error before counting a charge. Check any CDN or proxy costs separately.
 
 ## Email and account-creation abuse
 
@@ -52,9 +54,4 @@ The reusable lesson is to treat telemetry as a paid write path. Cap event produc
 
 ## Provider documentation to verify live
 
-- [Vercel Spend Management](https://vercel.com/docs/spend-management)
-- [AWS budget actions](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-controls.html)
-- [Google Cloud budgets](https://cloud.google.com/billing/docs/how-to/budgets)
-- [Cloudflare billing documentation](https://developers.cloudflare.com/billing/)
-
-Do not freeze provider pricing, quotas, or feature availability in the skill. Record the retrieval date in each audit instead.
+Follow the [provider links in the control catalog](control-catalog.md#stop) and verify current pricing, quotas, and feature availability. Record the retrieval date in each audit.

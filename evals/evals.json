@@ -20,6 +20,36 @@
     "skills": [
       "serverless-cost-guardrails"
     ],
+    "query": "We set a Cloudflare Workers spending limit. How much more can this app cost over the next 24 hours?",
+    "files": [
+      "<Billing shows Workers blocking enabled at $100, $95 recorded, subscription renewal in two hours, and only an email alert for Durable Objects>",
+      "<A Durable Object alarm writes to SQLite and reschedules itself after every successful run without another Worker invocation>"
+    ],
+    "expected_behavior": [
+      "Treats $5 as the recorded distance to the Workers threshold, accounts for enforcement delay and the renewal inside the window, and does not claim a $5 maximum",
+      "Separates the Durable Objects alert from the Workers block and identifies the independently recurring alarm",
+      "Reports unknown or unbounded residual exposure without an independent limit and names the live evidence needed to verify enforcement"
+    ]
+  },
+  {
+    "skills": [
+      "serverless-cost-guardrails"
+    ],
+    "query": "Do these two AI Gateway policies keep our AI bill below $100 per day?",
+    "files": [
+      "<Two enabled Cloudflare AI Gateway policies for Everyone and all models and providers, with daily caps of $30 and $80>",
+      "<A free account can invoke a model. On gateway 429 the application sends the request directly to the paid provider>"
+    ],
+    "expected_behavior": [
+      "Verifies that the higher cap ($80) applies to the shared bucket for that UTC day and checks for resets inside the loss window",
+      "Accounts for concurrent requests and the separately billed direct fallback when assessing total exposure",
+      "Recommends enforcing a shared limit before both paid paths or stopping the fallback on budget exhaustion"
+    ]
+  },
+  {
+    "skills": [
+      "serverless-cost-guardrails"
+    ],
     "query": "Our Cloudflare bill jumped to $8,000 overnight. Stop it now.",
     "files": [
       "<a Workers project with a Durable Object alarm that reschedules itself without a terminal state>"

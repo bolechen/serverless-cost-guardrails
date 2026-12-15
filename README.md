@@ -8,13 +8,21 @@ It turns public incident patterns from [ServerlessHorrors](https://serverlesshor
 
 ## Install
 
-Install from [skills.sh](https://www.skills.sh/p/CeCib20mkAR8I0HC):
+Install the latest rules from [GitHub](https://github.com/bolechen/serverless-cost-guardrails) in your project.
 
 ```sh
-npx skills add https://skills.sh/p/CeCib20mkAR8I0HC
+npx skills add bolechen/serverless-cost-guardrails
 ```
 
-Or clone the repository and copy it into your agent's skills directory:
+If you installed from the old skills.sh pack, run the command above once in the same project and select the same agents to switch to GitHub.
+
+Use this command to update only this skill from `main`.
+
+```sh
+npx skills update serverless-cost-guardrails
+```
+
+For a global installation, add `-g` to both commands. For manual installation, clone the repository and copy it into your agent's skills directory.
 
 ```sh
 git clone https://github.com/bolechen/serverless-cost-guardrails.git
@@ -106,9 +114,21 @@ This project summarizes incident patterns and links original sources. It is not 
 
 ### 安装
 
+在项目目录中从 [GitHub](https://github.com/bolechen/serverless-cost-guardrails) 安装最新规则。
+
 ```sh
-npx skills add https://skills.sh/p/CeCib20mkAR8I0HC
+npx skills add bolechen/serverless-cost-guardrails
 ```
+
+如果之前用的是 skills.sh 旧安装包，在原项目中执行一次上面的命令，选择原来的 Agent，即可切换到 GitHub。
+
+以后用下面的命令从 `main` 单独更新这个技能。
+
+```sh
+npx skills update serverless-cost-guardrails
+```
+
+如果是全局安装，安装和更新命令都加上 `-g`。
 
 ### 一句话就能用
 
